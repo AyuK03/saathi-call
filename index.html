@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saathi Call - voice check-ins for elderly parents</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0f172a;color:#f8fafc}
+header{display:flex;gap:8px;padding:12px;background:#111827;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0 12px 0 0}
+.tab{background:#1f2937;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:16px;cursor:pointer}
+.tab.on{background:#16a34a}
+main{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+.hide{display:none!important}
+#ring{text-align:center;padding:30px 0}
+.big{font-size:28px}
+.answer{background:#16a34a;color:#fff;border:0;border-radius:999px;width:180px;height:180px;font-size:28px;cursor:pointer;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #22c55e99}100%{box-shadow:0 0 0 30px #22c55e00}}
+#caption{font-size:34px;line-height:1.4;min-height:140px;margin:16px 0 6px}
+#captionEn{font-size:18px;color:#94a3b8;min-height:28px}
+#heard{font-size:24px;color:#fde68a;min-height:60px;margin-top:12px}
+#mic{width:90px;height:90px;border-radius:50%;margin:20px auto;background:#334155;display:flex;align-items:center;justify-content:center;font-size:40px}
+#mic.listening{background:#22c55e;animation:pulse 1s infinite}
+.madad{position:fixed;right:16px;bottom:16px;background:#dc2626;color:#fff;border:0;border-radius:16px;padding:18px 26px;font-size:28px;font-weight:bold;cursor:pointer}
+.small{display:inline-block;background:#334155;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;cursor:pointer;margin:4px;text-decoration:none}
+.card{background:#1e293b;border-radius:12px;padding:16px;margin:12px 0}
+.status{font-size:22px;font-weight:bold;padding:14px;border-radius:10px}
+.green{background:#166534}.amber{background:#a16207}.red{background:#b91c1c}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}
+textarea{width:100%;min-height:70px;font-size:16px;border-radius:8px;padding:8px}
+.warn{background:#7f1d1d;padding:12px;border-radius:8px}
+.muted{color:#94a3b8;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📞 Saathi Call</h1>
+  <button class="tab on" id="tabParent" onclick="showTab('parent')">Parent call (Kamla ji)</button>
+  <button class="tab" id="tabChild" onclick="showTab('child')">Child dashboard (Rahul)</button>
+</header>
+<main>
+  <section id="parent">
+    <div id="noSR" class="warn hide">This browser has no speech recognition. Please open this page in Google Chrome, or use the demo buttons.</div>
+    <div id="ring">
+      <p class="big">Saathi calling…<br><span class="muted">साथी का फ़ोन आ रहा है</span></p>
+      <button class="answer" onclick="startCall(null)">Answer<br>उठाइए</button>
+      <p class="muted">Speak in Hindi or Hinglish after Saathi finishes each question. Allow the microphone when Chrome asks.</p>
+      <p>
+        <button class="small" onclick="startCall('normal')">▶ Demo: normal call</button>
+        <button class="small" onclick="startCall('emergency')">▶ Demo: emergency</button>
+      </p>
+    </div>
+    <div id="call" class="hide">
+      <div id="caption"></div>
+      <div id="captionEn"></div>
+      <div id="mic">🎙️</div>
+      <div id="heard"></div>
+      <button class="small" onclick="endCall()">End call</button>
+    </div>
+    <button class="madad" onclick="emergency('Madad (help) button pressed')">मदद</button>
+  </section>
+
+  <section id="child" class="hide">
+    <div id="alertBox"></div>
+    <div class="card"><div id="status" class="status"></div><p id="summary"></p></div>
+    <div class="card"><h3>Pending requests from Maa</h3><div id="requests"></div></div>
+    <div class="card"><h3>Last 7 check-ins</h3><table id="timeline"></table></div>
+    <div class="card">
+      <h3>Note for Saathi</h3>
+      <p class="muted">Speak (e.g. with Wispr Flow) or type an instruction. Saathi tells Maa on the next call.</p>
+      <textarea id="note" placeholder="डॉक्टर ने बीपी की गोली रात को लेने को कहा है"></textarea>
+      <button class="small" onclick="saveNote()">Save note</button> <span id="noteSaved" class="muted"></span>
+    </div>
+    <div class="card"><h3>Latest call transcript</h3><div id="transcript" class="muted"></div></div>
+    <button class="small" onclick="resetData()">Reset demo data</button>
+  </section>
+</main>
+
+<script>
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const $ = id => document.getElementById(id);
+
+const W = {
+  yes: ['haan','han','haa','ji','yes','le','li','liya','hmm','theek','sahi','हाँ','हां','हा','जी','हम्म','ले','ली','लिया','ठीक','सही','बिल्कुल'],
+  no: ['nahi','nahin','na','no','bhool','नहीं','नही','ना','भूल','भूली'],
+  maybe: ['shayad','pata nahi','yaad nahi','शायद','पता नहीं','याद नहीं'],
+  later: ['baad mein','abhi nahi','busy','बाद में','अभी नहीं','व्यस्त'],
+  dizzy: ['chakkar','चक्कर'],
+  better: ['kam','better','theek','accha','achha','aaram','कम','ठीक','अच्छा','आराम','बेहतर'],
+  worse: ['zyada','jyada','badh','badha','ज़्यादा','ज्यादा','बढ़','बढ़ा'],
+  good: ['accha','achha','badhiya','khush','mast','अच्छा','बढ़िया','खुश','मस्त'],
+  sad: ['udaas','akela','akeli','dukhi','pareshan','उदास','अकेला','अकेली','अकेलापन','दुखी','परेशान'],
+  none: ['kuch nahi','nahi chahiye','कुछ नहीं','नहीं चाहिए','कुछ भी नहीं']
+};
+const SOS_HARD = ['गिर','gir gayi','gir gaya','gir gai','fall','बचाओ','bachao','ambulance','एंबुलेंस','एम्बुलेंस'];
+const SOS_SOFT = ['सीने','सीना','छाती','सांस','साँस','seene','chest','saans','बहुत चक्कर','bahut chakkar'];
+
+function toks(t){ return (t||'').toLowerCase().replace(/[.,!?।]/g,' ').split(/\s+/).filter(Boolean); }
+function has(t, list){ const tk = toks(t); const s = ' ' + tk.join(' ') + ' '; return list.some(k => k.includes(' ') ? s.includes(' ' + k + ' ') : tk.includes(k)); }
+function hasSub(t, list){ t = (t||'').toLowerCase(); return list.some(k => t.includes(k)); }
+function yn(t){ if (has(t, W.maybe)) return 'maybe'; if (has(t, W.no)) return 'no'; if (has(t, W.yes)) return 'yes'; return null; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function load(){ return JSON.parse(localStorage.getItem('saathi_checkins') || '[]'); }
+function saveCheckin(r){ const a = load(); a.push(r); localStorage.setItem('saathi_checkins', JSON.stringify(a)); }
+function loadReq(){ return JSON.parse(localStorage.getItem('saathi_requests') || '[]'); }
+function saveReq(a){ localStorage.setItem('saathi_requests', JSON.stringify(a)); }
+function getNote(){ return JSON.parse(localStorage.getItem('saathi_note') || 'null'); }
+
+function seed(){
+  if (localStorage.getItem('saathi_checkins')) return;
+  const bps = ['138/86','142/88','150/92','136/84','140/90','145/88'];
+  const moods = [4,3,3,2,4,3];
+  const arr = [];
+  for (let d = 6; d >= 1; d--) {
+    const i = 6 - d;
+    arr.push({
+      date: new Date(Date.now() - d * 864e5).toISOString(),
+      meds: { Metformin: (d === 3 || d === 5) ? 'missed' : 'taken', Amlodipine: 'taken' },
+      pain: d === 1 ? 'knee pain' : '',
+      sleep: d === 4 ? 'poor' : 'ok',
+      bp: bps[i], mood: moods[i], requests: [],
+      flags: d === 4 ? ['dizziness'] : [],
+      transcript: []
+    });
+  }
+  localStorage.setItem('saathi_checkins', JSON.stringify(arr));
+  localStorage.setItem('saathi_requests', '[]');
+}
+
+let VOICE = null;
+function pickVoice(){ const v = speechSynthesis.getVoices(); VOICE = v.find(x => x.lang === 'hi-IN') || v.find(x => x.lang && x.lang.startsWith('hi')) || null; }
+if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); }
+
+let S = {};
+function log(who, t){ if (S.rec) S.rec.transcript.push((who === 'saathi' ? 'Saathi: ' : 'Parent: ') + (t || '(silence)')); }
+
+function say(hi, en){
+  log('saathi', hi);
+  $('caption').textContent = hi;
+  $('captionEn').textContent = en || '';
+  return new Promise(res => {
+    if (!('speechSynthesis' in window)) return setTimeout(res, 1500);
+    const u = new SpeechSynthesisUtterance(hi);
+    u.lang = 'hi-IN'; if (VOICE) u.voice = VOICE; u.rate = 0.9;
+    let done = false; const f = () => { if (!done) { done = true; res(); } };
+    u.onend = f; u.onerror = f;
+    setTimeout(f, 2500 + hi.length * 110);
+    speechSynthesis.speak(u);
+  });
+}
+
+function hear(st){
+  $('heard').textContent = '';
+  if (S.demo) {
+    const arr = S.script[st.id];
+    const t = (arr && arr.length) ? arr.shift() : 'हाँ';
+    return new Promise(r => {
+      $('mic').classList.add('listening');
+      setTimeout(() => { $('mic').classList.remove('listening'); $('heard').textContent = '🗣 ' + (t || '(silence / noise)'); r({ text: t, conf: 1 }); }, 1800);
+    });
+  }
+  return new Promise(resolve => {
+    const rec = new SR();
+    rec.lang = 'hi-IN'; rec.interimResults = true; rec.maxAlternatives = 1;
+    let final = '', conf = 0, done = false;
+    const fin = () => { if (done) return; done = true; $('mic').classList.remove('listening'); S.recog = null; resolve({ text: final.trim(), conf }); };
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) { final += r[0].transcript + ' '; conf = r[0].confidence; } else interim += r[0].transcript;
+      }
+      $('heard').textContent = '🗣 ' + final + interim;
+    };
+    rec.onerror = e => { if (e.error === 'not-allowed') { alert('Please allow microphone access (mic icon in the address bar), then try again.'); endCall(); } };
+    rec.onend = fin;
+    S.recog = rec;
+    $('mic').classList.add('listening');
+    try { rec.start(); } catch (err) { fin(); }
+  });
+}
+
+function bpParse(t){
+  t = (t || '').replace(/[०-९]/g, d => '०१२३४५६७८९'.indexOf(d));
+  const m = t.match(/(\d{2,3})\s*(?:\/|by|बाय|बाई|बटा|से|पर|-)?\s*(\d{2,3})/i);
+  if (!m) return null;
+  const a = +m[1], b = +m[2];
+  if (a < 70 || a > 250 || b < 40 || b > 150) return 'bad';
+  return [a, b];
+}
+
+const MED_HI = { Metformin: 'शुगर', Amlodipine: 'बीपी' };
+
+function medStep(id, med, hi, en){
+  return {
+    id, med, yn: true, hi, en,
+    handle: t => {
+      const a = yn(t);
+      if (!a) return { retry: true };
+      if (a === 'yes') { S.rec.meds[med] = 'taken'; return { say: 'बहुत अच्छा।', en: 'Very good.' }; }
+      if (a === 'maybe') { S.rec.meds[med] = 'unclear'; return { say: 'कोई बात नहीं, गोली का पत्ता देख लीजिए। मैं राहुल को बता दूँगी।', en: 'No problem, please check the strip. I will let Rahul know.' }; }
+      S.rec.meds[med] = 'missed';
+      setTimeout(() => { if (!S.active) say('कमला जी, ' + MED_HI[med] + ' की गोली लेने का समय है।', 'Reminder: time to take the ' + med + ' tablet.'); }, 15 * 60 * 1000);
+      return { say: 'कोई बात नहीं, अभी ले लीजिए। मैं पंद्रह मिनट बाद याद दिला दूँगी।', en: 'No problem, take it now. I will remind you in 15 minutes.' };
+    }
+  };
+}
+
+const STEPS = [
+  { id: 'greet',
+    hi: 'नमस्ते कमला जी, मैं साथी। आपका हाल पूछने के लिए फ़ोन किया है। अभी बात कर सकती हैं?',
+    en: 'Namaste Kamla ji, this is Saathi, calling to check on you. Can you talk now?',
+    handle: t => has(t, W.later) ? { say: 'ठीक है, मैं एक घंटे बाद फिर फ़ोन करूँगी। अपना ख़याल रखिए।', en: 'Okay, I will call again in an hour.', end: true } : {} },
+  { id: 'note',
+    skip: () => { const n = getNote(); return !n || n.delivered; },
+    hi: () => 'राहुल का एक संदेश है: ' + getNote().text + '। समझ गईं?',
+    en: () => 'Message from Rahul: ' + getNote().text,
+    handle: t => { const n = getNote(); n.delivered = true; localStorage.setItem('saathi_note', JSON.stringify(n)); S.rec.notes = n.text; return { say: 'ठीक है।', en: 'Okay.' }; } },
+  medStep('med1', 'Metformin', 'नाश्ते के बाद शुगर वाली गोली ली?', 'Did you take the sugar tablet (Metformin) after breakfast?'),
+  medStep('med2', 'Amlodipine', 'और बीपी वाली गोली ली?', 'And the BP tablet (Amlodipine)?'),
+  { id: 'pain',
+    skip: () => { const a = load(); return !a.length || !a[a.length - 1].pain; },
+    hi: 'कल आपने घुटने के दर्द की बात की थी। आज कैसा है?',
+    en: 'Yesterday you mentioned knee pain. How is it today?',
+    handle: t => {
+      if (has(t, W.worse)) { S.rec.pain = 'knee pain: worse'; S.rec.flags.push('knee pain worse'); return { say: 'ध्यान रखिए। मैं राहुल को बता दूँगी, डॉक्टर से बात कर लीजिए।', en: 'Take care. I will tell Rahul; please speak to the doctor.' }; }
+      if (has(t, W.better) || has(t, W.no)) { S.rec.pain = 'knee pain: better'; return { say: 'सुनकर अच्छा लगा।', en: 'Glad to hear that.' }; }
+      S.rec.pain = 'knee pain: same'; return { say: 'ठीक है, आराम कीजिए।', en: 'Okay, please rest.' };
+    } },
+  { id: 'body',
+    hi: 'रात को नींद ठीक आई? चक्कर या सीने में दर्द तो नहीं?',
+    en: 'Did you sleep well? Any dizziness or chest pain?',
+    handle: t => {
+      S.rec.sleep = (hasSub(t, ['नींद','neend','sleep']) && has(t, ['नहीं','nahi','कम','kam'])) ? 'poor' : 'ok';
+      if (hasSub(t, W.dizzy) && !has(t, W.no)) { S.rec.flags.push('dizziness'); return { say: 'चक्कर आए तो तुरंत बैठ जाइए। मैं राहुल को बता दूँगी।', en: 'If dizzy, sit down at once. I will tell Rahul.' }; }
+      return { say: 'अच्छी बात है।', en: 'Good.' };
+    } },
+  { id: 'bp',
+    hi: 'आज बीपी चेक किया? कितना आया?',
+    en: 'Did you check your BP today? What was it?',
+    handle: t => {
+      const p = bpParse(t);
+      if (p === 'bad') return { retry: true };
+      if (p) { S.pendingBP = p[0] + '/' + p[1]; return {}; }
+      if (has(t, W.no)) { S.pendingBP = null; return { say: 'कोई बात नहीं, शाम को चेक कर लीजिए।', en: 'No problem, please check in the evening.', jump: 2 }; }
+      return { retry: true };
+    } },
+  { id: 'bpConfirm',
+    skip: () => !S.pendingBP,
+    hi: () => S.pendingBP.replace('/', ' बाय ') + ', सही है?',
+    en: () => 'I heard ' + S.pendingBP + '. Is that right?',
+    handle: t => {
+      const a = yn(t);
+      if (a === 'yes') { S.rec.bp = S.pendingBP; S.pendingBP = null; return { say: 'ठीक है, लिख लिया।', en: 'Okay, noted.' }; }
+      if (a === 'no') { S.pendingBP = null; S.bpTries = (S.bpTries || 0) + 1; if (S.bpTries > 2) return {}; return { say: 'माफ़ कीजिए, फिर से बोलिए।', en: 'Sorry, please say it again.', jump: -1 }; }
+      return { retry: true };
+    } },
+  { id: 'mood',
+    hi: 'आज मन कैसा है? किसी से बात हुई?',
+    en: 'How are you feeling today? Did you talk to anyone?',
+    handle: t => {
+      if (has(t, W.sad)) { S.rec.mood = 2; S.rec.requests.push('Maa feels lonely today - please call her'); return { say: 'मैं हूँ ना आपसे बात करने के लिए। राहुल से कहूँगी कि आज आपको फ़ोन करे।', en: 'I am here to talk. I will ask Rahul to call you today.' }; }
+      if (has(t, W.good)) { S.rec.mood = 5; return { say: 'यह सुनकर बहुत अच्छा लगा।', en: 'So nice to hear.' }; }
+      S.rec.mood = 3; return { say: 'अच्छा।', en: 'Okay.' };
+    } },
+  { id: 'req',
+    hi: 'कुछ चाहिए? दवाई, सामान, या किसी को फ़ोन करवाना है?',
+    en: 'Do you need anything? Medicine, groceries, or someone to call?',
+    handle: t => {
+      if (has(t, W.none) || (has(t, W.no) && toks(t).length <= 2)) return { say: 'ठीक है।', en: 'Okay.' };
+      S.rec.requests.push(t);
+      return { say: 'ठीक है, मैं राहुल को बता देती हूँ।', en: 'Okay, I will tell Rahul.' };
+    } }
+];
+
+function closing(){
+  const r = S.rec, m = r.meds, p = [];
+  if (m.Metformin === 'taken' && m.Amlodipine === 'taken') p.push('दोनों गोलियाँ ले लीं');
+  else { for (const k in m) if (m[k] === 'missed') p.push(MED_HI[k] + ' की गोली अभी ले लीजिए'); }
+  if (r.bp) p.push('बीपी ' + r.bp.replace('/', ' बाय ') + ' आया');
+  if (r.requests.length) p.push('आपकी बात राहुल तक पहुँचा दूँगी');
+  return (p.length ? 'तो आज: ' + p.join(', ') + '। ' : '') + 'शाम सात बजे फिर बात करेंगे। अपना ख़याल रखिए।';
+}
+
+function newSession(demo){
+  const scripts = {
+    normal: { greet: ['हाँ बेटा बोलो'], note: ['हाँ समझ गई'], med1: ['नहीं भूल गई'], med2: ['हाँ ले ली'], pain: ['पहले से कम है'], body: ['नींद ठीक आई'], bp: ['', '150 बाय 90'], bpConfirm: ['हाँ सही है'], mood: ['थोड़ा अकेला लग रहा है'], req: ['बीपी की दवाई खत्म हो रही है'] },
+    emergency: { greet: ['हाँ'], note: ['हाँ'], med1: ['बेटा मैं बाथरूम में गिर गई'] }
+  };
+  S = {
+    demo: !!demo, script: demo ? scripts[demo] : null, step: 0, retries: 0, active: true, pendingBP: null, bpTries: 0, recog: null,
+    rec: { date: new Date().toISOString(), meds: { Metformin: 'unclear', Amlodipine: 'unclear' }, pain: '', sleep: '', bp: '', mood: 3, requests: [], flags: [], transcript: [] }
+  };
+}
+
+function startCall(demo){
+  if (!demo && !SR) { alert('Speech recognition needs Google Chrome. Use the demo buttons instead.'); return; }
+  newSession(demo);
+  $('ring').classList.add('hide'); $('call').classList.remove('hide');
+  loop();
+}
+
+async function loop(){
+  while (S.active && S.step < STEPS.length) {
+    const st = STEPS[S.step];
+    if (st.skip && st.skip()) { S.step++; continue; }
+    let q = typeof st.hi === 'function' ? st.hi() : st.hi;
+    let qEn = typeof st.en === 'function' ? st.en() : st.en;
+    if (S.retries === 1) { q = 'माफ़ कीजिए, ठीक से सुनाई नहीं दिया। ' + q; qEn = 'Sorry, I could not hear clearly. ' + qEn; }
+    if (S.retries >= 2) { q = st.yn ? 'बस हाँ या ना बोलिए। ' + q : 'धीरे से फिर बोलिए। ' + q; qEn = (st.yn ? 'Just say yes or no. ' : 'Please say it slowly. ') + qEn; }
+    await say(q, qEn);
+    if (!S.active) return;
+    const { text, conf } = await hear(st);
+    if (!S.active) return;
+    log('parent', text);
+    if (checkSOS(text)) return;
+    let r = (!text || (conf > 0 && conf < 0.5)) ? { retry: true } : st.handle(text);
+    if (r.retry) {
+      S.retries++;
+      if (S.retries > 2) {
+        if (st.med) S.rec.meds[st.med] = 'unclear';
+        S.retries = 0; S.step++;
+        await say('कोई बात नहीं, बाद में पूछूँगी।', 'No problem, I will ask later.');
+      }
+      continue;
+    }
+    S.retries = 0;
+    if (r.say) await say(r.say, r.en);
+    if (!S.active) return;
+    if (r.end) { finish(); return; }
+    S.step += (r.jump !== undefined ? r.jump : 1);
+  }
+  if (S.active) { await say(closing(), 'Summary of today and goodbye.'); finish(); }
+}
+
+function finish(){
+  if (!S.rec || S.saved) return;
+  S.active = false; S.saved = true;
+  saveCheckin(S.rec);
+  const reqs = loadReq();
+  S.rec.requests.forEach(t => reqs.push({ text: t, date: S.rec.date, done: false }));
+  saveReq(reqs);
+  $('heard').textContent = '✅ Call saved. Open the Child dashboard to see the summary.';
+}
+
+function checkSOS(t){
+  if (!t) return false;
+  if (hasSub(t, SOS_HARD) || (hasSub(t, SOS_SOFT) && !has(t, W.no))) { emergency('Maa said: "' + t + '"'); return true; }
+  return false;
+}
+
+async function emergency(reason){
+  if (!S.rec) newSession(null);
+  S.active = false;
+  if (S.recog) S.recog.abort();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  showTab('parent');
+  $('ring').classList.add('hide'); $('call').classList.remove('hide');
+  S.rec.flags.push('EMERGENCY: ' + reason);
+  localStorage.setItem('saathi_alert', JSON.stringify({ time: new Date().toISOString(), reason }));
+  await say('मैं अभी राहुल और सुनीता जी को बता रही हूँ। आप बैठ जाइए, फ़ोन पास रखिए।', 'Alerting Rahul and neighbour Sunita ji now. Please sit down and keep the phone close.');
+  if (!S.saved) { S.saved = true; saveCheckin(S.rec); }
+  $('heard').textContent = '🚨 Alert sent to Rahul and Sunita ji.';
+}
+
+function endCall(){
+  if (S.rec && S.rec.transcript.length > 1 && !S.saved) { S.saved = true; saveCheckin(S.rec); }
+  S.active = false;
+  if (S.recog) S.recog.abort();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  $('call').classList.add('hide'); $('ring').classList.remove('hide');
+  $('caption').textContent = ''; $('captionEn').textContent = ''; $('heard').textContent = '';
+}
+
+const ICON = { taken: '✅', missed: '❌', unclear: '❓' };
+const MOOD = ['', 'very low', 'low', 'okay', 'good', 'very good'];
+
+function summary(r){
+  if (!r) return 'No check-ins yet.';
+  const p = [], m = r.meds;
+  const n = { Metformin: 'sugar tablet (Metformin)', Amlodipine: 'BP tablet (Amlodipine)' };
+  if (m.Metformin === 'taken' && m.Amlodipine === 'taken') p.push('Took both tablets');
+  else for (const k in m) { if (m[k] === 'missed') p.push('Missed ' + n[k]); if (m[k] === 'unclear') p.push('Unclear if ' + n[k] + ' was taken'); }
+  if (r.pain) p.push(r.pain);
+  if (r.sleep === 'poor') p.push('slept poorly');
+  if (r.bp) p.push('BP ' + r.bp);
+  p.push('mood ' + MOOD[r.mood || 3]);
+  if (r.flags.length) p.push('⚠ ' + r.flags.join(', '));
+  if (r.notes) p.push('your note was delivered');
+  return p.join(' · ');
+}
+
+function render(){
+  const arr = load(), last = arr[arr.length - 1];
+  const alertObj = JSON.parse(localStorage.getItem('saathi_alert') || 'null');
+  $('alertBox').innerHTML = alertObj ? '<div class="card red"><b>🚨 EMERGENCY ALERT</b> · ' + new Date(alertObj.time).toLocaleString() + '<br>' + esc(alertObj.reason) +
+    '<br><a class="small" href="tel:+910000000000">📞 Call Maa</a><a class="small" href="tel:+910000000001">📞 Call Sunita ji</a><button class="small" onclick="clearAlert()">Mark resolved</button></div>' : '';
+  let cls = 'green', label = '🟢 All good';
+  if (alertObj || (last && last.flags.some(f => f.startsWith('EMERGENCY')))) { cls = 'red'; label = '🔴 Needs attention now'; }
+  else if (!last) { cls = 'amber'; label = 'No check-in yet'; }
+  else if (Object.values(last.meds).some(x => x !== 'taken') || last.flags.length || last.mood <= 2) { cls = 'amber'; label = '🟠 Keep an eye on Maa'; }
+  $('status').className = 'status ' + cls;
+  $('status').textContent = label + (last ? ' · last check-in ' + new Date(last.date).toLocaleString() : '');
+  $('summary').textContent = summary(last);
+  const reqs = loadReq();
+  const pending = reqs.map((r, i) => ({ r, i })).filter(x => !x.r.done);
+  $('requests').innerHTML = pending.length ? pending.map(x => '<div>• ' + esc(x.r.text) + ' <button class="small" onclick="doneReq(' + x.i + ')">Done</button></div>').join('') : '<span class="muted">No pending requests.</span>';
+  $('timeline').innerHTML = '<tr><th>Date</th><th>Sugar</th><th>BP tab</th><th>BP</th><th>Mood</th><th>Flags</th></tr>' +
+    arr.slice(-7).reverse().map(r => '<tr><td>' + new Date(r.date).toLocaleDateString() + '</td><td>' + ICON[r.meds.Metformin] + '</td><td>' + ICON[r.meds.Amlodipine] + '</td><td>' + esc(r.bp || '-') + '</td><td>' + MOOD[r.mood || 3] + '</td><td>' + esc(r.flags.join(', ') || '-') + '</td></tr>').join('');
+  $('transcript').innerHTML = last && last.transcript.length ? last.transcript.map(l => esc(l)).join('<br>') : 'No transcript yet. Make a call from the Parent tab.';
+  const n = getNote();
+  $('noteSaved').textContent = n ? (n.delivered ? 'Last note delivered.' : 'Note waiting for next call.') : '';
+}
+
+function doneReq(i){ const r = loadReq(); r[i].done = true; saveReq(r); render(); }
+function clearAlert(){ localStorage.removeItem('saathi_alert'); render(); }
+function saveNote(){ const t = $('note').value.trim(); if (!t) return; localStorage.setItem('saathi_note', JSON.stringify({ text: t, delivered: false })); $('note').value = ''; render(); }
+function resetData(){ ['saathi_checkins','saathi_requests','saathi_note','saathi_alert'].forEach(k => localStorage.removeItem(k)); seed(); render(); }
+
+function showTab(t){
+  $('parent').classList.toggle('hide', t !== 'parent');
+  $('child').classList.toggle('hide', t !== 'child');
+  $('tabParent').classList.toggle('on', t === 'parent');
+  $('tabChild').classList.toggle('on', t === 'child');
+  if (t === 'child') render();
+}
+
+seed();
+if (!SR) $('noSR').classList.remove('hide');
+</script>
+</body>
+</html>
