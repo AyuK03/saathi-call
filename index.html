@@ -3,84 +3,190 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Saathi Call - voice check-ins for elderly parents</title>
+<title>HaalChaal - daily voice check-ins for parents who live alone</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0f172a;color:#f8fafc}
-header{display:flex;gap:8px;padding:12px;background:#111827;align-items:center;flex-wrap:wrap}
-header h1{font-size:20px;margin:0 12px 0 0}
-.tab{background:#1f2937;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:16px;cursor:pointer}
+header{display:flex;gap:8px;padding:12px 16px;background:#111827;align-items:center;flex-wrap:wrap}
+header h1{font-size:22px;margin:0 16px 0 0;color:#4ade80}
+header .tag{color:#94a3b8;font-size:13px;margin-right:auto}
+.tab{background:#1f2937;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:15px;cursor:pointer}
 .tab.on{background:#16a34a}
-main{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+main{max-width:860px;margin:0 auto;padding:16px}
 .hide{display:none!important}
-#ring{text-align:center;padding:30px 0}
-.big{font-size:28px}
-.answer{background:#16a34a;color:#fff;border:0;border-radius:999px;width:180px;height:180px;font-size:28px;cursor:pointer;animation:pulse 1.2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #22c55e99}100%{box-shadow:0 0 0 30px #22c55e00}}
-#caption{font-size:34px;line-height:1.4;min-height:140px;margin:16px 0 6px}
-#captionEn{font-size:18px;color:#94a3b8;min-height:28px}
-#turn{font-size:30px;font-weight:bold;text-align:center;padding:12px;border-radius:12px;margin-top:16px;background:#334155;color:#cbd5e1}
-#turn.listening{background:#16a34a;color:#fff;animation:pulse 1s infinite}
-#heard{font-size:24px;color:#fde68a;min-height:60px;margin-top:12px}
-.madad{position:fixed;right:16px;bottom:16px;background:#dc2626;color:#fff;border:0;border-radius:16px;padding:18px 26px;font-size:28px;font-weight:bold;cursor:pointer}
-.small{display:inline-block;background:#334155;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;cursor:pointer;margin:4px;text-decoration:none}
+.center{text-align:center}
 .card{background:#1e293b;border-radius:12px;padding:16px;margin:12px 0}
-.status{font-size:22px;font-weight:bold;padding:14px;border-radius:10px}
-.green{background:#166534}.amber{background:#a16207}.red{background:#b91c1c}.grey{background:#475569}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}
-textarea{width:100%;min-height:70px;font-size:16px;border-radius:8px;padding:8px}
-.warn{background:#7f1d1d;padding:12px;border-radius:8px}
+.card h2,.card h3{margin-top:0}
+label{display:block;font-size:14px;color:#cbd5e1;margin:10px 0 4px}
+input,select,textarea{width:100%;font-size:16px;padding:9px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc}
+textarea{min-height:70px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.row{display:grid;grid-template-columns:2fr 2fr 1.3fr auto;gap:8px;margin:6px 0}
+.check{display:flex;gap:8px;align-items:center;margin:6px 0}
+.check input{width:auto}
+.small{display:inline-block;background:#334155;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;cursor:pointer;margin:4px;text-decoration:none}
+.primary{background:#16a34a;font-size:17px;padding:12px 20px}
+.danger{background:#7f1d1d}
 .muted{color:#94a3b8;font-size:14px}
+.phone{position:relative;max-width:400px;margin:8px auto;background:#020617;border:10px solid #1f2937;border-radius:36px;min-height:640px;padding:28px 18px 110px}
+.avatar{width:110px;height:110px;border-radius:50%;background:#16a34a;margin:30px auto 10px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:bold}
+.big{font-size:26px;margin:8px 0}
+.ringBtns{display:flex;justify-content:space-around;margin-top:60px}
+.answer,.decline{border:0;border-radius:999px;width:110px;height:110px;font-size:20px;color:#fff;cursor:pointer}
+.answer{background:#16a34a;animation:pulse 1.2s infinite}
+.decline{background:#dc2626}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #22c55e99}100%{box-shadow:0 0 0 26px #22c55e00}}
+#caption{font-size:27px;line-height:1.4;min-height:150px;margin:14px 0 6px}
+#captionEn{font-size:15px;color:#94a3b8;min-height:24px}
+#turn{font-size:24px;font-weight:bold;text-align:center;padding:12px;border-radius:12px;margin-top:14px;background:#334155;color:#cbd5e1}
+#turn.listening{background:#16a34a;color:#fff;animation:pulse 1s infinite}
+#heard{font-size:20px;color:#fde68a;min-height:56px;margin-top:12px}
+.madad{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;background:#dc2626;color:#fff;border:0;border-radius:16px;padding:16px 34px;font-size:24px;font-weight:bold;cursor:pointer}
+.status{font-size:21px;font-weight:bold;padding:14px;border-radius:10px;margin:10px 0}
+.green{background:#166534}.amber{background:#a16207}.red{background:#b91c1c}.grey{background:#475569}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#334155;margin-left:6px}
+.chip.red{background:#b91c1c}.chip.amber{background:#a16207}.chip.green{background:#166534}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px;border-bottom:1px solid #334155;text-align:left}
+details.call{background:#0f172a;border-radius:8px;padding:10px;margin:8px 0}
+details.call summary{cursor:pointer}
+.tx{margin-top:8px;font-size:14px;color:#cbd5e1;line-height:1.6}
+.ok{color:#4ade80}.bad{color:#f87171}.unk{color:#fbbf24}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Saathi Call</h1>
-  <button class="tab on" id="tabParent" onclick="showTab('parent')">Parent call (Kamla ji)</button>
-  <button class="tab" id="tabChild" onclick="showTab('child')">Child dashboard (Rahul)</button>
+  <h1>HaalChaal</h1>
+  <span class="tag">Daily voice check-ins for parents who live alone</span>
+  <button class="tab" id="tab-setup" onclick="showTab('setup')">1. Family setup</button>
+  <button class="tab" id="tab-phone" onclick="showTab('phone')">2. Parent's phone</button>
+  <button class="tab" id="tab-dash" onclick="showTab('dash')">3. Family dashboard</button>
 </header>
 <main>
-  <section id="parent">
-    <div id="noSR" class="warn hide">This browser has no speech recognition. Please open this page in Google Chrome, or use the demo buttons.</div>
-    <div id="ring">
-      <p class="big">Saathi calling...</p>
-      <button class="answer" onclick="startCall(null)">Answer</button>
-      <p class="muted">Saathi asks one question at a time. When you hear a beep and see "Ab boliye", answer in Hindi or Hinglish. Allow the microphone when Chrome asks.</p>
-      <p>
-        <button class="small" onclick="startCall('normal')">Demo: normal call</button>
-        <button class="small" onclick="startCall('emergency')">Demo: emergency</button>
-      </p>
+
+  <section id="setup" class="hide">
+    <div class="card">
+      <h2>Set up HaalChaal for your parent</h2>
+      <p class="muted">Takes one minute. HaalChaal will call your parent twice a day in Hinglish, ask exactly what you set here, and alert you if anything is wrong. Tip: click any box and dictate with Wispr Flow.</p>
+      <button class="small" onclick="fillExample()">Fill example (Rahul sets up for Maa)</button>
     </div>
-    <div id="call" class="hide">
-      <div id="caption"></div>
-      <div id="captionEn"></div>
-      <div id="turn">Saathi is speaking...</div>
-      <div id="heard"></div>
-      <button class="small" onclick="endCall()">End call</button>
+    <div class="card">
+      <h3>About you</h3>
+      <div class="grid">
+        <div><label>Your name</label><input id="fChild" placeholder="Rahul"></div>
+        <div><label>Your phone (for alerts)</label><input id="fChildPhone" placeholder="+91 90000 00001"></div>
+      </div>
     </div>
-    <button class="madad" onclick="emergency('Madad (help) button pressed')">MADAD</button>
+    <div class="card">
+      <h3>About your parent</h3>
+      <div class="grid">
+        <div><label>They are your</label>
+          <select id="fRelation"><option>Maa</option><option>Papa</option><option>Nani</option><option>Nana</option><option>Dadi</option><option>Dada</option></select></div>
+        <div><label>Full name</label><input id="fParent" placeholder="Kamla Devi"></div>
+        <div><label>How should HaalChaal address them?</label><input id="fAddress" placeholder="Kamla ji"></div>
+        <div><label>City</label><input id="fCity" placeholder="Lucknow"></div>
+        <div><label>Their phone number (HaalChaal calls this)</label><input id="fParentPhone" placeholder="+91 90000 00003"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Medicines to check on every call</h3>
+      <div id="meds"></div>
+      <button class="small" onclick="addMed()">+ Add medicine</button>
+    </div>
+    <div class="card">
+      <h3>What else should HaalChaal ask?</h3>
+      <label>An ongoing problem to follow up (optional)</label><input id="fConcern" placeholder="ghutne ka dard">
+      <div class="check"><input type="checkbox" id="fBP"><span>Ask for today's BP reading (and read it back to confirm)</span></div>
+      <div class="check"><input type="checkbox" id="fMood"><span>Ask how they are feeling (loneliness check)</span></div>
+      <div class="check"><input type="checkbox" id="fReq"><span>Ask if they need anything (medicine refill, groceries, a call)</span></div>
+    </div>
+    <div class="card">
+      <h3>Call times and emergency contact</h3>
+      <div class="grid">
+        <div><label>Morning call</label><input type="time" id="fMorning"></div>
+        <div><label>Evening call</label><input type="time" id="fEvening"></div>
+        <div><label>Nearby contact name</label><input id="fCName" placeholder="Sunita ji"></div>
+        <div><label>Relation</label><input id="fCRel" placeholder="Neighbour"></div>
+        <div><label>Their phone</label><input id="fCPhone" placeholder="+91 90000 00002"></div>
+      </div>
+    </div>
+    <p class="center">
+      <button class="small primary" onclick="saveSetup()">Save and schedule calls</button>
+      <button class="small danger" onclick="resetAll()">Reset everything</button>
+    </p>
+    <p id="saved" class="center muted"></p>
   </section>
 
-  <section id="child" class="hide">
-    <div id="alertBox"></div>
-    <div class="card"><div id="status" class="status"></div><p id="summary"></p></div>
-    <div class="card"><h3>Pending requests from Maa</h3><div id="requests"></div></div>
-    <div class="card"><h3>Last 7 check-ins</h3><table id="timeline"></table></div>
-    <div class="card">
-      <h3>Note for Saathi</h3>
-      <p class="muted">Speak (e.g. with Wispr Flow) or type an instruction. Saathi tells Maa on the next call.</p>
-      <textarea id="note" placeholder="Doctor ne BP ki goli raat ko lene ko kaha hai"></textarea>
-      <button class="small" onclick="saveNote()">Save note</button> <span id="noteSaved" class="muted"></span>
+  <section id="phone" class="hide">
+    <div class="phone">
+      <div id="noCfg" class="hide center">
+        <p class="big">HaalChaal is not set up yet</p>
+        <p class="muted">A son or daughter sets it up first.</p>
+        <button class="small" onclick="showTab('setup')">Go to family setup</button>
+      </div>
+      <div id="ring" class="center">
+        <div class="avatar">HC</div>
+        <p class="big">HaalChaal</p>
+        <p id="ringSub" class="muted"></p>
+        <div class="ringBtns">
+          <button class="decline" onclick="declineCall()">Decline</button>
+          <button class="answer" onclick="startCall(null)">Answer</button>
+        </div>
+      </div>
+      <div id="call" class="hide">
+        <p id="callSub" class="muted center"></p>
+        <div id="caption"></div>
+        <div id="captionEn"></div>
+        <div id="turn">HaalChaal is speaking...</div>
+        <div id="heard"></div>
+        <p class="center"><button class="small" onclick="endCall()">End call</button></p>
+      </div>
+      <button class="madad" onclick="emergency('MADAD (help) button pressed')">MADAD</button>
     </div>
-    <div class="card"><h3>Latest call transcript</h3><div id="transcript" class="muted"></div></div>
-    <button class="small" onclick="resetData()">Reset demo data</button>
+    <p class="center muted">Answer and reply in Hindi or Hinglish after the beep. No mic? Use a demo:</p>
+    <p class="center">
+      <button class="small" onclick="startCall('normal')">Demo: normal call</button>
+      <button class="small" onclick="startCall('emergency')">Demo: emergency</button>
+    </p>
+    <p id="noSR" class="center muted hide">This browser has no speech recognition. Use Google Chrome for live voice, or the demo buttons.</p>
   </section>
+
+  <section id="dash" class="hide">
+    <div id="dTop"></div>
+    <div id="dAlerts"></div>
+    <div class="card"><h3>Requests</h3><div id="dReqs"></div></div>
+    <div class="card"><h3>Medicines - last 7 calls</h3><div id="dMeds"></div></div>
+    <div class="card"><h3>Call history (every call is saved)</h3><div id="dHistory"></div></div>
+    <div class="card">
+      <h3>Leave a voice note for your parent</h3>
+      <p class="muted">Dictate with Wispr Flow or type. HaalChaal reads it out at the start of the next call.</p>
+      <textarea id="note" placeholder="Doctor ne BP ki goli raat ko lene ko kaha hai"></textarea>
+      <button class="small" onclick="saveNote()">Save note</button>
+      <div id="dNotes"></div>
+    </div>
+    <div class="card"><h3>Alert history</h3><div id="dAlertHist"></div></div>
+  </section>
+
 </main>
 
 <script>
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const $ = id => document.getElementById(id);
+const K = { cfg: 'hc_config', calls: 'hc_calls', alerts: 'hc_alerts', reqs: 'hc_requests', notes: 'hc_notes' };
+function get(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
+function put(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
+function cfg(){ return get(K.cfg, null); }
+function g(f, m){ const c = cfg(); return c && c.gender === 'male' ? m : f; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function isToday(iso){ return new Date(iso).toDateString() === new Date().toDateString(); }
+function fmt(iso){ return new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+const TIME_HI = { morning: 'subah', afternoon: 'dopahar', night: 'raat' };
+const TIME_EN = { morning: 'morning', afternoon: 'afternoon', night: 'night' };
+const FEMALE = ['Maa', 'Nani', 'Dadi'];
+function medKey(m){ return m.name + ' (' + TIME_EN[m.time] + ')'; }
 
 const W = {
   yes: ['haan','han','haa','ha','haanji','ji','yes','yeah','le','li','liya','lee','hmm','theek','thik','sahi','ok','okay','हाँ','हां','हा','जी','हम्म','ले','ली','लिया','ठीक','सही','बिल्कुल'],
@@ -101,36 +207,73 @@ function toks(t){ return (t||'').toLowerCase().replace(/[.,!?।]/g,' ').split(/
 function has(t, list){ const tk = toks(t); const s = ' ' + tk.join(' ') + ' '; return list.some(k => k.includes(' ') ? s.includes(' ' + k + ' ') : tk.includes(k)); }
 function hasSub(t, list){ t = (t||'').toLowerCase(); return list.some(k => t.includes(k)); }
 function yn(t){ if (has(t, W.maybe)) return 'maybe'; if (has(t, W.no)) return 'no'; if (has(t, W.yes)) return 'yes'; return null; }
-function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function isToday(iso){ return new Date(iso).toDateString() === new Date().toDateString(); }
 
-function load(){ return JSON.parse(localStorage.getItem('saathi_checkins') || '[]'); }
-function saveCheckin(r){ const a = load(); a.push(r); localStorage.setItem('saathi_checkins', JSON.stringify(a)); }
-function loadReq(){ return JSON.parse(localStorage.getItem('saathi_requests') || '[]'); }
-function saveReq(a){ localStorage.setItem('saathi_requests', JSON.stringify(a)); }
-function getNote(){ return JSON.parse(localStorage.getItem('saathi_note') || 'null'); }
+/* ---------- Family setup ---------- */
+const BLANK = { childName: '', childPhone: '', relation: 'Maa', parentName: '', address: '', city: '', parentPhone: '', medicines: [{ name: '', purpose: '', time: 'morning' }], concern: '', askBP: true, askMood: true, askReq: true, contact: { name: '', rel: '', phone: '' }, times: { morning: '09:00', evening: '19:00' } };
+const EXAMPLE = { childName: 'Rahul', childPhone: '+91 90000 00001', relation: 'Maa', parentName: 'Kamla Devi', address: 'Kamla ji', city: 'Lucknow', parentPhone: '+91 90000 00003', medicines: [{ name: 'Metformin', purpose: 'sugar', time: 'morning' }, { name: 'Amlodipine', purpose: 'BP', time: 'morning' }], concern: 'ghutne ka dard', askBP: true, askMood: true, askReq: true, contact: { name: 'Sunita ji', rel: 'Neighbour', phone: '+91 90000 00002' }, times: { morning: '09:00', evening: '19:00' } };
+let medRows = [];
+let exampleChosen = false;
 
-function seed(){
-  if (localStorage.getItem('saathi_checkins')) return;
-  const bps = ['138/86','142/88','150/92','136/84','140/90','145/88'];
-  const moods = [4,3,3,2,4,3];
-  const arr = [];
-  for (let d = 6; d >= 1; d--) {
-    const i = 6 - d;
-    arr.push({
-      date: new Date(Date.now() - d * 864e5).toISOString(),
-      meds: { Metformin: (d === 3 || d === 5) ? 'missed' : 'taken', Amlodipine: 'taken' },
-      pain: d === 1 ? 'knee pain' : '',
-      sleep: d === 4 ? 'poor' : 'ok',
-      bp: bps[i], mood: moods[i], requests: [],
-      flags: d === 4 ? ['dizziness'] : [],
-      transcript: []
-    });
+function renderMedRows(){
+  $('meds').innerHTML = medRows.map((m, i) =>
+    '<div class="row"><input placeholder="Medicine name (e.g. Metformin)" value="' + esc(m.name) + '" oninput="medRows[' + i + '].name=this.value">' +
+    '<input placeholder="For (e.g. sugar, BP)" value="' + esc(m.purpose) + '" oninput="medRows[' + i + '].purpose=this.value">' +
+    '<select onchange="medRows[' + i + '].time=this.value">' + ['morning','afternoon','night'].map(t => '<option value="' + t + '"' + (m.time === t ? ' selected' : '') + '>' + TIME_EN[t] + '</option>').join('') + '</select>' +
+    '<button class="small" onclick="medRows.splice(' + i + ',1);renderMedRows()">Remove</button></div>').join('') || '<p class="muted">No medicines added.</p>';
+}
+function addMed(){ medRows.push({ name: '', purpose: '', time: 'morning' }); renderMedRows(); }
+
+function loadForm(c){
+  $('fChild').value = c.childName; $('fChildPhone').value = c.childPhone; $('fRelation').value = c.relation;
+  $('fParent').value = c.parentName; $('fAddress').value = c.address; $('fCity').value = c.city; $('fParentPhone').value = c.parentPhone || '';
+  $('fConcern').value = c.concern; $('fBP').checked = c.askBP; $('fMood').checked = c.askMood; $('fReq').checked = c.askReq;
+  $('fMorning').value = c.times.morning; $('fEvening').value = c.times.evening;
+  $('fCName').value = c.contact.name; $('fCRel').value = c.contact.rel; $('fCPhone').value = c.contact.phone;
+  medRows = c.medicines.map(m => Object.assign({}, m)); renderMedRows();
+}
+function readForm(){
+  const relation = $('fRelation').value;
+  return {
+    childName: $('fChild').value.trim(), childPhone: $('fChildPhone').value.trim(), relation, gender: FEMALE.includes(relation) ? 'female' : 'male',
+    parentName: $('fParent').value.trim(), address: $('fAddress').value.trim(), city: $('fCity').value.trim(), parentPhone: $('fParentPhone').value.trim(),
+    medicines: medRows.filter(m => m.name.trim()).map(m => ({ name: m.name.trim(), purpose: m.purpose.trim(), time: m.time })),
+    concern: $('fConcern').value.trim(), askBP: $('fBP').checked, askMood: $('fMood').checked, askReq: $('fReq').checked,
+    contact: { name: $('fCName').value.trim(), rel: $('fCRel').value.trim(), phone: $('fCPhone').value.trim() },
+    times: { morning: $('fMorning').value || '09:00', evening: $('fEvening').value || '19:00' }
+  };
+}
+function fillExample(){ loadForm(EXAMPLE); exampleChosen = true; $('saved').textContent = 'Example filled. Click "Save and schedule calls".'; }
+
+function seedSample(c){
+  const bps = ['138/86','142/88','150/92','136/84','145/88'], moods = [4,3,2,4,3];
+  const calls = [];
+  for (let d = 5; d >= 1; d--) {
+    const i = 5 - d, meds = {};
+    c.medicines.forEach((m, j) => { meds[medKey(m)] = (j === 0 && (d === 2 || d === 4)) ? 'missed' : 'taken'; });
+    calls.push({ id: 's' + d, date: new Date(Date.now() - d * 864e5).toISOString(), mode: 'sample', status: 'completed', meds,
+      concern: c.concern ? c.concern + ': ' + (d === 1 ? 'same' : 'better') : '', sleep: d === 3 ? 'poor' : 'ok', bp: c.askBP ? bps[i] : '',
+      mood: moods[i], requests: [], flags: d === 3 ? ['dizziness'] : [], transcript: ['(sample history for the demo)'] });
   }
-  localStorage.setItem('saathi_checkins', JSON.stringify(arr));
-  localStorage.setItem('saathi_requests', '[]');
+  put(K.calls, calls);
 }
 
+function saveSetup(){
+  const c = readForm();
+  if (!c.childName || !c.parentName || !c.address) { alert('Please fill your name, your parent\'s name and how HaalChaal should address them.'); return; }
+  put(K.cfg, c);
+  if (exampleChosen && !get(K.calls, []).length) seedSample(c);
+  exampleChosen = false;
+  $('saved').textContent = 'Saved. HaalChaal will call ' + c.address + ' at ' + c.times.morning + ' and ' + c.times.evening + ' every day.';
+  showTab('phone');
+}
+function resetAll(){
+  if (!confirm('This deletes the setup, all call history, alerts and notes. Continue?')) return;
+  if (S.active) endCall();
+  Object.values(K).forEach(k => localStorage.removeItem(k));
+  S = {}; loadForm(BLANK); $('saved').textContent = 'Everything was reset.'; showTab('setup');
+}
+
+/* ---------- Voice ---------- */
 let VOICE = null;
 function pickVoice(){
   const v = speechSynthesis.getVoices();
@@ -142,26 +285,22 @@ let AC = null;
 function beep(){
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const o = AC.createOscillator(), g = AC.createGain();
-    o.frequency.value = 880; g.gain.value = 0.15;
-    o.connect(g); g.connect(AC.destination);
+    const o = AC.createOscillator(), gn = AC.createGain();
+    o.frequency.value = 880; gn.gain.value = 0.15; o.connect(gn); gn.connect(AC.destination);
     o.start(); o.stop(AC.currentTime + 0.18);
   } catch (e) {}
 }
-
 function setTurn(listening){
   $('turn').className = listening ? 'listening' : '';
-  $('turn').textContent = listening ? 'Ab boliye - speak now' : 'Saathi is speaking...';
+  $('turn').textContent = listening ? 'Ab boliye - speak now' : 'HaalChaal is speaking...';
 }
 
 let S = {};
-function log(who, t){ if (S.rec) S.rec.transcript.push((who === 'saathi' ? 'Saathi: ' : 'Parent: ') + (t || '(silence)')); }
+function log(who, t){ if (S.rec) S.rec.transcript.push((who === 'hc' ? 'HaalChaal: ' : 'Parent: ') + (t || '(silence)')); }
 
 function say(hi, en){
-  log('saathi', hi);
-  setTurn(false);
-  $('caption').textContent = hi;
-  $('captionEn').textContent = en || '';
+  log('hc', hi); setTurn(false);
+  $('caption').textContent = hi; $('captionEn').textContent = en || '';
   return new Promise(res => {
     if (!('speechSynthesis' in window)) return setTimeout(res, 1500);
     speechSynthesis.cancel();
@@ -178,30 +317,29 @@ function say(hi, en){
 function hear(st){
   $('heard').textContent = '';
   if (S.demo) {
-    const arr = S.script[st.id];
+    const arr = S.script[st.type];
     const t = (arr && arr.length) ? arr.shift() : 'haan';
     return new Promise(r => {
       setTurn(true); beep();
-      setTimeout(() => { setTurn(false); $('heard').textContent = 'Kamla ji: ' + (t || '(silence / noise)'); r({ text: t }); }, 1800);
+      setTimeout(() => { setTurn(false); $('heard').textContent = cfg().address + ': ' + (t || '(silence / noise)'); r(t); }, 1700);
     });
   }
   return new Promise(resolve => {
     const rec = new SR();
     rec.lang = 'hi-IN'; rec.interimResults = true; rec.maxAlternatives = 1;
     let final = '', interim = '', done = false;
-    const fin = () => { if (done) return; done = true; setTurn(false); S.recog = null; resolve({ text: (final || interim).trim() }); };
+    const fin = () => { if (done) return; done = true; setTurn(false); S.recog = null; resolve((final || interim).trim()); };
     rec.onresult = e => {
       interim = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
         if (r.isFinal) final += r[0].transcript + ' '; else interim += r[0].transcript;
       }
-      $('heard').textContent = 'Kamla ji: ' + final + interim;
+      $('heard').textContent = cfg().address + ': ' + final + interim;
     };
     rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { alert('Please allow microphone access (mic icon in the address bar), then try again.'); endCall(); } };
     rec.onend = fin;
-    S.recog = rec;
-    setTurn(true); beep();
+    S.recog = rec; setTurn(true); beep();
     try { rec.start(); } catch (err) { fin(); }
   });
 }
@@ -215,130 +353,139 @@ function bpParse(t){
   return [a, b];
 }
 
-const MED_HI = { Metformin: 'sugar', Amlodipine: 'BP' };
-
-function medStep(id, med, hi, en){
-  return {
-    id, med, yn: true, hi, en,
+/* ---------- Call flow built from the family's setup ---------- */
+function medStep(m, child){
+  const key = medKey(m);
+  const label = m.purpose ? m.purpose + ' ki goli' : 'goli';
+  return { type: 'med', yn: true, key,
+    hi: cap(TIME_HI[m.time]) + ' wali ' + label + ', ' + m.name + ', li?',
+    en: 'Did you take your ' + TIME_EN[m.time] + ' ' + (m.purpose ? m.purpose + ' ' : '') + 'tablet (' + m.name + ')?',
     handle: t => {
       const a = yn(t);
       if (!a) return { retry: true };
-      if (a === 'yes') { S.rec.meds[med] = 'taken'; return { say: 'Bahut accha.', en: 'Very good.' }; }
-      if (a === 'maybe') { S.rec.meds[med] = 'unclear'; return { say: 'Koi baat nahi, goli ka patta dekh lijiye. Main Rahul ko bata doongi.', en: 'No problem, please check the strip. I will let Rahul know.' }; }
-      S.rec.meds[med] = 'missed';
-      setTimeout(() => { if (!S.active) say('Kamla ji, ' + MED_HI[med] + ' ki goli lene ka samay hai.', 'Reminder: time to take the ' + med + ' tablet.'); }, 15 * 60 * 1000);
-      return { say: 'Koi baat nahi, abhi le lijiye. Main pandrah minute baad yaad dila doongi.', en: 'No problem, take it now. I will remind you in 15 minutes.' };
-    }
-  };
+      if (a === 'yes') { S.rec.meds[key] = 'taken'; return { say: 'Bahut accha.', en: 'Very good.' }; }
+      if (a === 'maybe') { S.rec.meds[key] = 'unclear'; return { say: 'Koi baat nahi, goli ka patta dekh lijiye. Main ' + child + ' ko bata doongi.', en: 'Please check the strip. I will let ' + child + ' know.' }; }
+      S.rec.meds[key] = 'missed';
+      return { say: 'Koi baat nahi, abhi le lijiye. Main ' + child + ' ko bhi bata deti hoon.', en: 'No problem, please take it now. I will let ' + child + ' know too.' };
+    } };
 }
 
-const STEPS = [
-  { id: 'greet',
-    hi: 'Namaste Kamla ji, main Saathi. Aapka haal poochhne ke liye phone kiya hai. Abhi baat kar sakti hain?',
-    en: 'Namaste Kamla ji, this is Saathi, calling to check on you. Can you talk now?',
-    handle: t => has(t, W.later) ? { say: 'Theek hai, main ek ghante baad phir phone karungi. Apna khayal rakhiye.', en: 'Okay, I will call again in an hour.', end: true } : {} },
-  { id: 'note',
-    skip: () => { const n = getNote(); return !n || n.delivered; },
-    hi: () => 'Rahul ka ek sandesh hai: ' + getNote().text + '. Samajh gayin?',
-    en: () => 'Message from Rahul: ' + getNote().text,
-    handle: t => { const n = getNote(); n.delivered = true; localStorage.setItem('saathi_note', JSON.stringify(n)); S.rec.notes = n.text; return { say: 'Theek hai.', en: 'Okay.' }; } },
-  medStep('med1', 'Metformin', 'Naashte ke baad sugar wali goli li?', 'Did you take the sugar tablet (Metformin) after breakfast?'),
-  medStep('med2', 'Amlodipine', 'Aur BP wali goli li?', 'And the BP tablet (Amlodipine)?'),
-  { id: 'pain',
-    skip: () => { const a = load(); return !a.length || !a[a.length - 1].pain; },
-    hi: 'Kal aapne ghutne ke dard ki baat ki thi. Aaj kaisa hai?',
-    en: 'Yesterday you mentioned knee pain. How is it today?',
+function buildSteps(c){
+  const child = c.childName, steps = [];
+  steps.push({ type: 'greet',
+    hi: 'Namaste ' + c.address + ', main HaalChaal se bol rahi hoon. ' + child + ' ne mujhe aapka haal poochhne ke liye kaha hai. Abhi do minute baat kar ' + g('sakti', 'sakte') + ' hain?',
+    en: 'Namaste ' + c.address + ', this is HaalChaal calling on behalf of ' + child + '. Can you talk for two minutes?',
+    handle: t => has(t, W.later) ? { say: 'Theek hai, main ek ghante baad phir phone karungi. Apna khayal rakhiye.', en: 'Okay, I will call again in an hour.', end: 'rescheduled' } : {} });
+  const note = get(K.notes, []).find(n => !n.delivered);
+  if (note) steps.push({ type: 'note',
+    hi: child + ' ka ek sandesh hai: ' + note.text + '. Samajh ' + g('gayin', 'gaye') + '?',
+    en: 'Message from ' + child + ': ' + note.text,
+    handle: t => { const ns = get(K.notes, []); const n = ns.find(x => x.id === note.id); if (n) { n.delivered = true; n.deliveredAt = new Date().toISOString(); put(K.notes, ns); } S.rec.noteDelivered = note.text; return { say: 'Theek hai.', en: 'Okay.' }; } });
+  c.medicines.forEach(m => steps.push(medStep(m, child)));
+  if (c.concern) steps.push({ type: 'concern',
+    hi: 'Aur ' + c.concern + ' aaj kaisa hai? Pehle se kam hai ya zyada?',
+    en: 'And how is the ' + c.concern + ' today? Better or worse?',
     handle: t => {
-      if (has(t, W.worse)) { S.rec.pain = 'knee pain: worse'; S.rec.flags.push('knee pain worse'); return { say: 'Dhyan rakhiye. Main Rahul ko bata doongi, doctor se baat kar lijiye.', en: 'Take care. I will tell Rahul; please speak to the doctor.' }; }
-      if (has(t, W.better) || has(t, W.no)) { S.rec.pain = 'knee pain: better'; return { say: 'Sunkar accha laga.', en: 'Glad to hear that.' }; }
-      S.rec.pain = 'knee pain: same'; return { say: 'Theek hai, aaram kijiye.', en: 'Okay, please rest.' };
-    } },
-  { id: 'body',
+      if (has(t, W.worse)) { S.rec.concern = c.concern + ': worse'; S.rec.flags.push(c.concern + ' worse'); return { say: 'Dhyan rakhiye. Main ' + child + ' ko bata doongi, doctor se baat kar lijiye.', en: 'I will tell ' + child + '; please speak to the doctor.' }; }
+      if (has(t, W.better) || has(t, W.no)) { S.rec.concern = c.concern + ': better'; return { say: 'Sunkar accha laga.', en: 'Glad to hear that.' }; }
+      S.rec.concern = c.concern + ': same'; return { say: 'Theek hai, aaram kijiye.', en: 'Okay, please rest.' };
+    } });
+  steps.push({ type: 'body',
     hi: 'Raat ko neend theek aayi? Chakkar ya seene mein dard toh nahi?',
     en: 'Did you sleep well? Any dizziness or chest pain?',
     handle: t => {
       S.rec.sleep = (hasSub(t, ['नींद','neend','nind','sleep']) && has(t, ['नहीं','nahi','nahin','कम','kam'])) ? 'poor' : 'ok';
-      if (hasSub(t, W.dizzy) && !has(t, W.no)) { S.rec.flags.push('dizziness'); return { say: 'Chakkar aaye toh turant baith jaiye. Main Rahul ko bata doongi.', en: 'If dizzy, sit down at once. I will tell Rahul.' }; }
+      if (hasSub(t, W.dizzy) && !has(t, W.no)) { S.rec.flags.push('dizziness'); return { say: 'Chakkar aaye toh turant baith jaiye. Main ' + child + ' ko bata doongi.', en: 'If dizzy, sit down at once. I will tell ' + child + '.' }; }
       return { say: 'Acchi baat hai.', en: 'Good.' };
-    } },
-  { id: 'bp',
-    hi: 'Aaj BP check kiya? Kitna aaya?',
-    en: 'Did you check your BP today? What was it?',
-    handle: t => {
-      const p = bpParse(t);
-      if (p === 'bad') return { retry: true };
-      if (p) { S.pendingBP = p[0] + '/' + p[1]; return {}; }
-      if (has(t, W.no)) { S.pendingBP = null; return { say: 'Koi baat nahi, shaam ko check kar lijiye.', en: 'No problem, please check in the evening.', jump: 2 }; }
-      return { retry: true };
-    } },
-  { id: 'bpConfirm',
-    skip: () => !S.pendingBP,
-    hi: () => S.pendingBP.replace('/', ' by ') + ', sahi hai?',
-    en: () => 'I heard ' + S.pendingBP + '. Is that right?',
-    handle: t => {
-      const a = yn(t);
-      if (a === 'yes') { S.rec.bp = S.pendingBP; S.pendingBP = null; return { say: 'Theek hai, likh liya.', en: 'Okay, noted.' }; }
-      if (a === 'no') { S.pendingBP = null; S.bpTries = (S.bpTries || 0) + 1; if (S.bpTries > 2) return {}; return { say: 'Maaf kijiye, phir se boliye.', en: 'Sorry, please say it again.', jump: -1 }; }
-      return { retry: true };
-    } },
-  { id: 'mood',
+    } });
+  if (c.askBP) {
+    steps.push({ type: 'bp',
+      hi: 'Aaj BP check kiya? Kitna aaya?',
+      en: 'Did you check your BP today? What was it?',
+      handle: t => {
+        const p = bpParse(t);
+        if (p === 'bad') return { retry: true };
+        if (p) { S.pendingBP = p[0] + '/' + p[1]; return {}; }
+        if (has(t, W.no)) { S.pendingBP = null; return { say: 'Koi baat nahi, shaam ko check kar lijiye.', en: 'No problem, please check in the evening.', jump: 2 }; }
+        return { retry: true };
+      } });
+    steps.push({ type: 'bpConfirm',
+      skip: () => !S.pendingBP,
+      hi: () => S.pendingBP.replace('/', ' by ') + ', sahi hai?',
+      en: () => 'I heard ' + S.pendingBP + '. Is that right?',
+      handle: t => {
+        const a = yn(t);
+        if (a === 'yes') { S.rec.bp = S.pendingBP; S.pendingBP = null; return { say: 'Theek hai, likh liya.', en: 'Okay, noted.' }; }
+        if (a === 'no') { S.pendingBP = null; S.bpTries++; if (S.bpTries > 2) return {}; return { say: 'Maaf kijiye, phir se boliye.', en: 'Sorry, please say it again.', jump: -1 }; }
+        return { retry: true };
+      } });
+  }
+  if (c.askMood) steps.push({ type: 'mood',
     hi: 'Aaj mann kaisa hai? Kisi se baat hui?',
     en: 'How are you feeling today? Did you talk to anyone?',
     handle: t => {
-      if (has(t, W.sad)) { S.rec.mood = 2; S.rec.requests.push('Maa feels lonely today - please call her'); return { say: 'Main hoon na aapse baat karne ke liye. Rahul se kahungi ki aaj aapko phone kare.', en: 'I am here to talk. I will ask Rahul to call you today.' }; }
+      if (has(t, W.sad)) { S.rec.mood = 2; S.rec.requests.push(c.relation + ' feels lonely today - please call'); return { say: 'Main hoon na aapse baat karne ke liye. ' + child + ' se kahungi ki aaj aapko phone kare.', en: 'I am here to talk. I will ask ' + child + ' to call you today.' }; }
       if (has(t, W.good)) { S.rec.mood = 5; return { say: 'Yeh sunkar bahut accha laga.', en: 'So nice to hear.' }; }
       S.rec.mood = 3; return { say: 'Accha.', en: 'Okay.' };
-    } },
-  { id: 'req',
+    } });
+  if (c.askReq) steps.push({ type: 'req',
     hi: 'Kuch chahiye? Dawai, saamaan, ya kisi ko phone karwana hai?',
     en: 'Do you need anything? Medicine, groceries, or someone to call?',
     handle: t => {
       if (has(t, W.none) || (has(t, W.no) && toks(t).length <= 2)) return { say: 'Theek hai.', en: 'Okay.' };
       S.rec.requests.push(t);
-      return { say: 'Theek hai, main Rahul ko bata deti hoon.', en: 'Okay, I will tell Rahul.' };
-    } }
-];
+      return { say: 'Theek hai, main ' + child + ' ko bata deti hoon.', en: 'Okay, I will tell ' + child + '.' };
+    } });
+  return steps;
+}
 
-function closing(){
-  const r = S.rec, m = r.meds, p = [];
-  if (m.Metformin === 'taken' && m.Amlodipine === 'taken') p.push('dono goliyan le leen');
-  else { for (const k in m) if (m[k] === 'missed') p.push(MED_HI[k] + ' ki goli abhi le lijiye'); }
+function closing(c){
+  const r = S.rec, vals = Object.values(r.meds), p = [];
+  if (vals.length && vals.every(v => v === 'taken')) p.push('saari goliyan le leen');
+  const missed = vals.filter(v => v === 'missed').length;
+  if (missed) p.push(missed === 1 ? 'ek goli abhi le lijiye' : missed + ' goliyan abhi le lijiye');
   if (r.bp) p.push('BP ' + r.bp.replace('/', ' by ') + ' aaya');
-  if (r.requests.length) p.push('aapki baat Rahul tak pahuncha doongi');
-  return (p.length ? 'Toh aaj: ' + p.join(', ') + '. ' : '') + 'Shaam saat baje phir baat karenge. Apna khayal rakhiye.';
+  if (r.requests.length) p.push('aapki baat ' + c.childName + ' tak pahuncha doongi');
+  return (p.length ? 'Toh aaj: ' + p.join(', ') + '. ' : '') + 'Shaam ko phir baat karenge. Apna khayal rakhiye.';
 }
 
 function newSession(demo){
   const scripts = {
-    normal: { greet: ['haan beta bolo'], note: ['haan samajh gayi'], med1: ['nahi bhool gayi'], med2: ['haan le li'], pain: ['pehle se kam hai'], body: ['neend theek aayi'], bp: ['', '150 by 90'], bpConfirm: ['haan sahi hai'], mood: ['thoda akela lag raha hai'], req: ['BP ki dawai khatam ho rahi hai'] },
-    emergency: { greet: ['haan'], note: ['haan'], med1: ['beta main bathroom mein gir gayi'] }
+    normal: { greet: ['haan beta bolo'], note: ['haan samajh gayi'], med: ['nahi bhool gayi', 'haan le li', 'haan le li', 'haan'], concern: ['pehle se kam hai'], body: ['neend theek aayi'], bp: ['', '150 by 90'], bpConfirm: ['haan sahi hai'], mood: ['thoda akela lag raha hai'], req: ['BP ki dawai khatam ho rahi hai'] },
+    emergency: { greet: ['haan'], note: ['haan'], med: ['beta main bathroom mein gir gayi'] }
   };
-  S = {
-    demo: !!demo, script: demo ? scripts[demo] : null, step: 0, retries: 0, active: true, pendingBP: null, bpTries: 0, recog: null, saved: false,
-    rec: { date: new Date().toISOString(), meds: { Metformin: 'unclear', Amlodipine: 'unclear' }, pain: '', sleep: '', bp: '', mood: 3, requests: [], flags: [], transcript: [] }
-  };
+  const c = cfg();
+  S = { demo: !!demo, script: demo ? scripts[demo] : null, step: 0, retries: 0, active: true, pendingBP: null, bpTries: 0, recog: null, saved: false, steps: [],
+    rec: { id: 'c' + Date.now(), date: new Date().toISOString(), mode: demo ? 'demo' : 'live', status: 'in progress', meds: {}, concern: '', sleep: '', bp: '', mood: 3, requests: [], flags: [], transcript: [] } };
+  c.medicines.forEach(m => { S.rec.meds[medKey(m)] = 'unclear'; });
+  S.steps = buildSteps(c);
 }
 
+function showCallScreen(){ $('ring').classList.add('hide'); $('noCfg').classList.add('hide'); $('call').classList.remove('hide'); }
+function showRing(){ $('call').classList.add('hide'); $('ring').classList.remove('hide'); $('caption').textContent = ''; $('captionEn').textContent = ''; $('heard').textContent = ''; setTurn(false); }
+
 function startCall(demo){
-  if (!demo && !SR) { alert('Speech recognition needs Google Chrome. Use the demo buttons instead.'); return; }
+  const c = cfg();
+  if (!c) { alert('Please complete the family setup first.'); showTab('setup'); return; }
+  if (!demo && !SR) { alert('Live voice needs Google Chrome. Use the demo buttons instead.'); return; }
   if (S.active) return;
-  pickVoice();
-  newSession(demo);
-  $('ring').classList.add('hide'); $('call').classList.remove('hide');
-  loop();
+  pickVoice(); newSession(demo);
+  $('callSub').textContent = 'HaalChaal - calling on behalf of ' + c.childName + (demo ? ' (demo)' : '');
+  showTab('phone'); showCallScreen(); loop();
 }
 
 async function loop(){
-  while (S.active && S.step < STEPS.length) {
-    const st = STEPS[S.step];
+  const c = cfg();
+  while (S.active && S.step < S.steps.length) {
+    const st = S.steps[S.step];
     if (st.skip && st.skip()) { S.step++; continue; }
     let q = typeof st.hi === 'function' ? st.hi() : st.hi;
     let qEn = typeof st.en === 'function' ? st.en() : st.en;
     if (S.retries === 1) { q = 'Maaf kijiye, theek se sunai nahi diya. ' + q; qEn = 'Sorry, I could not hear clearly. ' + qEn; }
-    if (S.retries >= 2) { q = st.yn ? 'Bas haan ya na boliye. ' + q : 'Dheere se phir boliye. ' + q; qEn = (st.yn ? 'Just say yes or no. ' : 'Please say it slowly. ') + qEn; }
+    if (S.retries >= 2) { q = (st.yn ? 'Bas haan ya na boliye. ' : 'Dheere se phir boliye. ') + q; qEn = (st.yn ? 'Just say yes or no. ' : 'Please say it slowly. ') + qEn; }
     await say(q, qEn);
     if (!S.active) return;
-    const { text } = await hear(st);
+    const text = await hear(st);
     if (!S.active) return;
     log('parent', text);
     if (checkSOS(text)) return;
@@ -346,7 +493,7 @@ async function loop(){
     if (r.retry) {
       S.retries++;
       if (S.retries > 2) {
-        if (st.med) S.rec.meds[st.med] = 'unclear';
+        if (st.key) S.rec.meds[st.key] = 'unclear';
         S.retries = 0; S.step++;
         await say('Koi baat nahi, baad mein poochhungi.', 'No problem, I will ask later.');
       }
@@ -355,120 +502,73 @@ async function loop(){
     S.retries = 0;
     if (r.say) await say(r.say, r.en);
     if (!S.active) return;
-    if (r.end) { finish(); return; }
+    if (r.end) { finish(r.end); return; }
     S.step += (r.jump !== undefined ? r.jump : 1);
   }
-  if (S.active) { await say(closing(), 'Summary of today and goodbye.'); finish(); }
+  if (S.active) { await say(closing(c), 'Summary of today and goodbye.'); finish('completed'); }
 }
 
-function finish(){
+function saveCall(rec){ const calls = get(K.calls, []); calls.push(rec); put(K.calls, calls); }
+
+function finish(status){
   if (!S.rec || S.saved) return;
-  S.active = false; S.saved = true;
-  saveCheckin(S.rec);
-  const reqs = loadReq();
+  S.active = false; S.saved = true; S.rec.status = status;
+  saveCall(S.rec);
+  const reqs = get(K.reqs, []);
   S.rec.requests.forEach(t => reqs.push({ text: t, date: S.rec.date, done: false }));
-  saveReq(reqs);
-  setTurn(false);
-  $('turn').textContent = 'Call ended';
-  $('heard').textContent = 'Call saved. Open the Child dashboard to see the summary.';
+  put(K.reqs, reqs);
+  setTurn(false); $('turn').textContent = 'Call ended';
+  $('heard').textContent = 'Saved. ' + cfg().childName + ' can see it on the family dashboard.';
 }
 
 function checkSOS(t){
   if (!t) return false;
-  if (hasSub(t, SOS_HARD) || (hasSub(t, SOS_SOFT) && !has(t, W.no))) { emergency('Maa said: "' + t + '"'); return true; }
+  if (hasSub(t, SOS_HARD) || (hasSub(t, SOS_SOFT) && !has(t, W.no))) { emergency(cfg().address + ' said: "' + t + '"'); return true; }
   return false;
 }
 
 async function emergency(reason){
+  const c = cfg();
+  if (!c) { alert('Please complete the family setup first.'); showTab('setup'); return; }
   if (!S.rec || S.saved) newSession(null);
   S.active = false;
   if (S.recog) S.recog.abort();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
-  showTab('parent');
-  $('ring').classList.add('hide'); $('call').classList.remove('hide');
-  S.rec.flags.push('EMERGENCY: ' + reason);
-  localStorage.setItem('saathi_alert', JSON.stringify({ time: new Date().toISOString(), reason }));
-  S.saved = true; saveCheckin(S.rec);
-  await say('Main abhi Rahul aur Sunita ji ko bata rahi hoon. Aap baith jaiye, phone paas rakhiye.', 'Alerting Rahul and neighbour Sunita ji now. Please sit down and keep the phone close.');
+  showTab('phone'); showCallScreen();
+  S.rec.status = 'emergency'; S.rec.flags.push('EMERGENCY: ' + reason);
+  const alerts = get(K.alerts, []);
+  alerts.push({ id: 'a' + Date.now(), time: new Date().toISOString(), reason, callId: S.rec.id, resolved: false });
+  put(K.alerts, alerts);
+  S.saved = true; saveCall(S.rec);
+  const who = c.contact && c.contact.name ? c.childName + ' aur ' + c.contact.name : c.childName;
+  await say('Main abhi ' + who + ' ko bata rahi hoon. Aap baith jaiye, phone paas rakhiye.', 'Alerting ' + who + ' now. Please sit down and keep the phone close.');
   $('turn').textContent = 'ALERT SENT';
-  $('heard').textContent = 'Alert sent to Rahul and Sunita ji.';
+  $('heard').textContent = 'Alert sent to ' + who + '.';
+}
+
+function declineCall(){
+  const c = cfg(); if (!c) return;
+  newSession(null);
+  S.active = false; S.saved = true; S.rec.status = 'missed'; S.rec.transcript = ['(call not answered)'];
+  saveCall(S.rec);
+  $('ringSub').textContent = 'Call not answered. HaalChaal will try again in 30 minutes and has told ' + c.childName + '.';
 }
 
 function endCall(){
-  if (S.rec && S.rec.transcript.length > 1 && !S.saved) { S.saved = true; saveCheckin(S.rec); }
+  if (S.rec && !S.saved && S.rec.transcript.length > 1) { S.saved = true; S.rec.status = 'ended early'; saveCall(S.rec); }
   S.active = false;
   if (S.recog) S.recog.abort();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
-  $('call').classList.add('hide'); $('ring').classList.remove('hide');
-  $('caption').textContent = ''; $('captionEn').textContent = ''; $('heard').textContent = '';
-  setTurn(false);
+  showRing();
 }
 
-const ICON = { taken: 'Taken', missed: 'MISSED', unclear: 'Unclear' };
+/* ---------- Family dashboard ---------- */
 const MOOD = ['', 'very low', 'low', 'okay', 'good', 'very good'];
+function medWord(v){ return v === 'taken' ? '<span class="ok">Taken</span>' : v === 'missed' ? '<span class="bad">MISSED</span>' : v === 'unclear' ? '<span class="unk">Unclear</span>' : '-'; }
+function chipCls(s){ return s === 'emergency' ? 'red' : (s === 'missed' || s === 'ended early' || s === 'rescheduled') ? 'amber' : s === 'completed' ? 'green' : ''; }
 
 function summary(r){
-  if (!r) return 'No check-ins yet.';
-  const p = [], m = r.meds;
-  const n = { Metformin: 'sugar tablet (Metformin)', Amlodipine: 'BP tablet (Amlodipine)' };
-  if (m.Metformin === 'taken' && m.Amlodipine === 'taken') p.push('Took both tablets');
-  else for (const k in m) { if (m[k] === 'missed') p.push('Missed ' + n[k]); if (m[k] === 'unclear') p.push('Unclear if ' + n[k] + ' was taken'); }
-  if (r.pain) p.push(r.pain);
-  if (r.sleep === 'poor') p.push('slept poorly');
-  if (r.bp) p.push('BP ' + r.bp);
-  p.push('mood ' + MOOD[r.mood || 3]);
-  if (r.flags.length) p.push('Warning: ' + r.flags.join(', '));
-  if (r.notes) p.push('your note was delivered');
-  return p.join(' | ');
-}
-
-function render(){
-  const arr = load();
-  const todays = arr.filter(r => isToday(r.date));
-  const last = todays[todays.length - 1];
-  const prev = arr[arr.length - 1];
-  const alertObj = JSON.parse(localStorage.getItem('saathi_alert') || 'null');
-  $('alertBox').innerHTML = alertObj ? '<div class="card red"><b>EMERGENCY ALERT</b> - ' + new Date(alertObj.time).toLocaleString() + '<br>' + esc(alertObj.reason) +
-    '<br><a class="small" href="tel:+910000000000">Call Maa</a><a class="small" href="tel:+910000000001">Call Sunita ji</a><button class="small" onclick="clearAlert()">Mark resolved</button></div>' : '';
-  let cls, label;
-  if (alertObj || todays.some(r => r.flags.some(f => f.startsWith('EMERGENCY')))) { cls = 'red'; label = 'Needs attention now'; }
-  else if (!last) { cls = 'grey'; label = 'No check-in yet today'; }
-  else if (Object.values(last.meds).some(x => x !== 'taken') || last.flags.length || last.mood <= 2) { cls = 'amber'; label = 'Keep an eye on Maa today'; }
-  else { cls = 'green'; label = 'All good today'; }
-  $('status').className = 'status ' + cls;
-  $('status').textContent = label + (last ? ' - last call ' + new Date(last.date).toLocaleTimeString() : '');
-  $('summary').textContent = last ? 'Today: ' + summary(last) : (prev ? 'Last check-in (' + new Date(prev.date).toLocaleDateString() + '): ' + summary(prev) : 'No check-ins yet.');
-  const reqs = loadReq();
-  const pending = reqs.map((r, i) => ({ r, i })).filter(x => !x.r.done);
-  $('requests').innerHTML = pending.length ? pending.map(x => '<div>- ' + esc(x.r.text) + ' <button class="small" onclick="doneReq(' + x.i + ')">Done</button></div>').join('') : '<span class="muted">No pending requests.</span>';
-  $('timeline').innerHTML = '<tr><th>Date</th><th>Sugar tab</th><th>BP tab</th><th>BP</th><th>Mood</th><th>Flags</th></tr>' +
-    arr.slice(-7).reverse().map(r => '<tr><td>' + new Date(r.date).toLocaleDateString() + (isToday(r.date) ? ' ' + new Date(r.date).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '') + '</td><td>' + ICON[r.meds.Metformin] + '</td><td>' + ICON[r.meds.Amlodipine] + '</td><td>' + esc(r.bp || '-') + '</td><td>' + MOOD[r.mood || 3] + '</td><td>' + esc(r.flags.join(', ') || '-') + '</td></tr>').join('');
-  const t = last || prev;
-  $('transcript').innerHTML = t && t.transcript.length ? t.transcript.map(l => esc(l)).join('<br>') : 'No transcript yet. Make a call from the Parent tab.';
-  const n = getNote();
-  $('noteSaved').textContent = n ? (n.delivered ? 'Last note delivered.' : 'Note waiting for next call.') : '';
-}
-
-function doneReq(i){ const r = loadReq(); r[i].done = true; saveReq(r); render(); }
-function clearAlert(){ localStorage.removeItem('saathi_alert'); render(); }
-function saveNote(){ const t = $('note').value.trim(); if (!t) return; localStorage.setItem('saathi_note', JSON.stringify({ text: t, delivered: false })); $('note').value = ''; render(); }
-function resetData(){
-  if (S.active) endCall();
-  ['saathi_checkins','saathi_requests','saathi_note','saathi_alert'].forEach(k => localStorage.removeItem(k));
-  S = {};
-  seed(); render();
-}
-
-function showTab(t){
-  $('parent').classList.toggle('hide', t !== 'parent');
-  $('child').classList.toggle('hide', t !== 'child');
-  $('tabParent').classList.toggle('on', t === 'parent');
-  $('tabChild').classList.toggle('on', t === 'child');
-  if (t === 'child') render();
-}
-
-seed();
-if (!SR) $('noSR').classList.remove('hide');
-</script>
-</body>
-</html>
+  if (r.status === 'missed') return 'Did not pick up.';
+  if (r.status === 'rescheduled') return 'Asked to talk later.';
+  const p = [], vals = Object.entries(r.meds);
+  if (vals.length && vals.every(([k, v]) => v === 'taken')) p.push('
